@@ -81,6 +81,13 @@ describe("applications API", () => {
     expect(performance.now() - started).toBeGreaterThanOrEqual(190);
   });
 
+  it("lists the tickets in the mock service desk", async () => {
+    const response = await fetch(`${server.baseUrl}/api/service-desk/tickets`);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ tickets: [] });
+  });
+
   it("returns JSON 404 for unknown API routes", async () => {
     const response = await fetch(`${server.baseUrl}/api/unknown`);
 

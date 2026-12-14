@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import type { ApplicationsResponse, ErrorResponse } from "../shared/types.ts";
 import { applications } from "./data/applications.ts";
+import { serviceDesk, type Ticket } from "./integrations/serviceDesk.ts";
 import { simulatedLatencyMs, upstreamFailure } from "./simulations.ts";
 
 // Applied to every response from the production server. The built UI only loads same-origin assets
@@ -43,7 +44,9 @@ function send(response: ServerResponse, statusCode: number, headers: Record<stri
   response.end(body);
 }
 
-function json(response: ServerResponse, statusCode: number, body: ApplicationsResponse | ErrorResponse | { status: string }, headers: Record<string, string> = {}): void {
+type JsonBody = ApplicationsResponse | ErrorResponse | { status: string } | { tickets: Ticket[] };
+
+function json(response: ServerResponse, statusCode: number, body: JsonBody, headers: Record<string, string> = {}): void {
   send(response, statusCode, { "Content-Type": contentTypes[".json"]!, "Cache-Control": "no-store", ...headers }, JSON.stringify(body));
 }
 
@@ -111,6 +114,11 @@ export function handleApiRequest(request: IncomingMessage, response: ServerRespo
       else respond();
       break;
     }
+
+    // Mock only: shows every ticket in the mock service desk, as the customer's team would see them.
+    case "/api/service-desk/tickets":
+      json(response, 200, { tickets: serviceDesk.listTickets() });
+      break;
 
     default:
       json(response, 404, { message: "Not found" });

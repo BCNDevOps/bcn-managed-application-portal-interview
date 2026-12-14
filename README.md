@@ -54,6 +54,7 @@ server/                         API and production server
   app.ts                        Request handling, paging, security headers, static files
   index.ts                      Production entry point
   simulations.ts                Switches that reproduce upstream behaviour locally
+  integrations/serviceDesk.ts   Mock customer service desk client
   data/applications.json        Estate snapshot
   data/applications.ts          Loads the snapshot
   test-utils.ts                 Starts a test server with a static-file fixture
@@ -68,6 +69,7 @@ Tests sit next to the code they cover. `server/**/*.test.ts` runs in Node and `s
 | Method | Path | Response |
 |---|---|---|
 | GET | `/api/health` | `{ "status": "ok" }` |
+| GET | `/api/service-desk/tickets` | `{ "tickets": Ticket[] }`: every ticket in the mock service desk (mock only, see below) |
 | GET | `/api/applications?limit=&cursor=` | `ApplicationsResponse`: `{ "applications": Application[], "total": number, "nextCursor": string \| null }` |
 
 See `shared/types.ts` for the `Application` shape.
@@ -92,6 +94,36 @@ On PowerShell:
 ```powershell
 $env:SIMULATE_API_FAILURE="true"; npm run dev
 ```
+
+## Customer service desk
+
+Each customer runs a ServiceNow-style service desk. Raising a ticket there notifies the customer's on-call team and **starts the contractual SLA clock**. A ticket can't be deleted; a duplicate has to be closed by hand by the customer's team, and it is counted in their monthly SLA report.
+
+`server/integrations/serviceDesk.ts` is a mock of the client we will use. It behaves like the real service desk:
+
+| Behaviour | Mock default |
+|---|---|
+| Response time | 0.8 to 4 s |
+| Unavailable (`503`): nothing is created | 15% of creates |
+| Slow: the ticket **is** created, but after the client's 5 s timeout, so the caller gets a `timeout` error | 10% of creates |
+| Rate limit: `throttled` error with `retryAfterSeconds` | More than 5 calls (create and search together) in 10 s |
+| Idempotency keys | Not supported |
+| Search by `correlationId` (`findOpenTickets`) | New tickets show up after about 2 s |
+| Aborting a call | Stops waiting; a ticket already sent is still created |
+
+Errors are `ServiceDeskError` with `kind`: `unavailable`, `throttled` or `timeout`.
+
+`createServiceDesk(options)` builds an instance with your own timings. `outcomes` scripts what the next creates do (`success`, `unavailable`, `slow`). See `serviceDesk.test.ts` for tests that use fake timers.
+
+`GET /api/service-desk/tickets` lists every ticket in the mock desk, as the customer's team would see them. The real service desk has no such call.
+
+Set `SERVICE_DESK_MODE=reliable` to make the mock fast and failure-free, for example to demo the happy path:
+
+```bash
+SERVICE_DESK_MODE=reliable npm run dev
+```
+
+The API is a single Node process with no database. Anything held in memory, including the mock's tickets, is lost when the process restarts.
 
 ## Security baseline
 
