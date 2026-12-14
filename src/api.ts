@@ -1,4 +1,4 @@
-import type { Application, ApplicationsResponse, ErrorResponse } from "../shared/types.ts";
+import type { Application, ApplicationsResponse, ErrorResponse, ServiceDeskTicket, ServiceDeskTicketsResponse } from "../shared/types.ts";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -28,4 +28,12 @@ export async function fetchApplications(signal?: AbortSignal): Promise<Applicati
   if (!response.ok) throw await readError(response);
   const body = (await response.json()) as ApplicationsResponse;
   return body.applications;
+}
+
+/** Every ticket in the mock service desk. */
+export async function fetchServiceDeskTickets(signal?: AbortSignal): Promise<ServiceDeskTicket[]> {
+  const response = await fetch("/api/service-desk/tickets", { signal, headers: { Accept: "application/json" } });
+  if (!response.ok) throw await readError(response);
+  const body = (await response.json()) as ServiceDeskTicketsResponse;
+  return body.tickets;
 }

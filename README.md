@@ -47,7 +47,9 @@ src/                            React UI
   App.tsx                       Page layout, loading and error states
   api.ts                        Typed API client
   hooks/useApplications.ts      Loads applications (loading | success | error)
+  hooks/useServiceDeskTickets.ts  Loads and refreshes the mock service desk's tickets
   components/ApplicationTable.tsx
+  components/ServiceDeskTickets.tsx  Mock service desk tickets page (/#service-desk)
   styles.css
   test/                         Test setup and fetch helpers
 server/                         API and production server
@@ -115,7 +117,7 @@ Errors are `ServiceDeskError` with `kind`: `unavailable`, `throttled` or `timeou
 
 `createServiceDesk(options)` builds an instance with your own timings. `outcomes` scripts what the next creates do (`success`, `unavailable`, `slow`). See `serviceDesk.test.ts` for tests that use fake timers.
 
-`GET /api/service-desk/tickets` lists every ticket in the mock desk, as the customer's team would see them. The real service desk has no such call.
+`GET /api/service-desk/tickets` lists every ticket in the mock desk, as the customer's team would see them. The real service desk has no such call. The portal's **Service desk tickets (mock)** page (<http://localhost:4000/#service-desk>, linked from the header) shows the same list, refreshed every 2 seconds, and highlights duplicate open tickets for the same application and environment.
 
 Set `SERVICE_DESK_MODE=reliable` to make the mock fast and failure-free, for example to demo the happy path:
 

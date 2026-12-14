@@ -1,11 +1,11 @@
-import type { Environment } from "../../shared/types.ts";
+import type { Environment, ServiceDeskTicket, TicketPriority } from "../../shared/types.ts";
 
 // Mock of the customer service desk API (a ServiceNow-style incident system).
 // It behaves like the real one as documented in the README ("Customer service desk"):
 // slow, sometimes unavailable, rate limited, with eventually consistent search
 // and no idempotency keys.
 
-export type TicketPriority = "P1" | "P2" | "P3";
+export type { TicketPriority };
 
 export interface TicketRequest {
   customer: string;
@@ -20,14 +20,8 @@ export interface TicketRequest {
   correlationId?: string;
 }
 
-export interface Ticket extends Omit<TicketRequest, "correlationId"> {
-  /** Service desk reference, e.g. "INC0010001". */
-  number: string;
-  correlationId: string | null;
-  state: "New" | "In progress" | "Resolved";
-  /** ISO 8601 timestamp. */
-  createdAt: string;
-}
+/** See `ServiceDeskTicket` in shared/types.ts. */
+export type Ticket = ServiceDeskTicket;
 
 export type ServiceDeskFailure = "unavailable" | "throttled" | "timeout";
 

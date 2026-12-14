@@ -1,9 +1,9 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
-import type { ApplicationsResponse, ErrorResponse } from "../shared/types.ts";
+import type { ApplicationsResponse, ErrorResponse, ServiceDeskTicketsResponse } from "../shared/types.ts";
 import { applications } from "./data/applications.ts";
-import { serviceDesk, type Ticket } from "./integrations/serviceDesk.ts";
+import { serviceDesk } from "./integrations/serviceDesk.ts";
 import { simulatedLatencyMs, upstreamFailure } from "./simulations.ts";
 
 // Applied to every response from the production server. The built UI only loads same-origin assets
@@ -44,7 +44,7 @@ function send(response: ServerResponse, statusCode: number, headers: Record<stri
   response.end(body);
 }
 
-type JsonBody = ApplicationsResponse | ErrorResponse | { status: string } | { tickets: Ticket[] };
+type JsonBody = ApplicationsResponse | ErrorResponse | { status: string } | ServiceDeskTicketsResponse;
 
 function json(response: ServerResponse, statusCode: number, body: JsonBody, headers: Record<string, string> = {}): void {
   send(response, statusCode, { "Content-Type": contentTypes[".json"]!, "Cache-Control": "no-store", ...headers }, JSON.stringify(body));
