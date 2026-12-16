@@ -109,7 +109,6 @@ Each customer runs a ServiceNow-style service desk. Raising a ticket there notif
 | Unavailable (`503`): nothing is created | 15% of creates |
 | Slow: the ticket **is** created, but after the client's 5 s timeout, so the caller gets a `timeout` error | 10% of creates |
 | Rate limit: `throttled` error with `retryAfterSeconds` | More than 5 calls (create and search together) in 10 s |
-| Idempotency keys | Not supported |
 | Search by `correlationId` (`findOpenTickets`) | New tickets show up after about 2 s |
 | Aborting a call | Stops waiting; a ticket already sent is still created |
 
