@@ -2,8 +2,7 @@ import type { Environment, ServiceDeskTicket, TicketPriority } from "../../share
 
 // Mock of the customer service desk API (a ServiceNow-style incident system).
 // It behaves like the real one as documented in the README ("Customer service desk"):
-// slow, sometimes unavailable, rate limited, with eventually consistent search
-// and no idempotency keys.
+// slow, sometimes unavailable, rate limited, with eventually consistent search.
 
 export type { TicketPriority };
 
